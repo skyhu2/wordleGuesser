@@ -18,26 +18,39 @@ def get_all_words():
         data = json.load(file)
     return data
 
-def filter_words_by_letter_containment(filtered_words, characters_in_word, characters_not_in_word):
+def filter_words_by_letter_containment_first_round(filtered_words, characters_in_word, characters_not_in_word):
+    print(f"Characters in word: {characters_in_word}")
+    print(f"Characters not in word: {characters_not_in_word}")
     all_words = get_all_words()
     for alphabet_letter in all_words:
         if alphabet_letter in characters_in_word:
             filtered_words = list(set(filtered_words + all_words[alphabet_letter]))
-    for word in filtered_words:
-        if any(char in word for char in characters_not_in_word):
-            filtered_words.remove(word)
+
+    filtered_words = [w for w in filtered_words if not any(char in w for char in characters_not_in_word)]
+
+    return filtered_words
+
+def filter_words_by_letter_containment_second_round(filtered_words, characters_in_word, characters_not_in_word):
+    print(f"Characters in word: {characters_in_word}")
+    print(f"Characters not in word: {characters_not_in_word}")
+    for alphabet_letter in characters_in_word:
+        filtered_words = [w for w in filtered_words if alphabet_letter in w]
+
+    filtered_words = [w for w in filtered_words if not any(char in w for char in characters_not_in_word)]
+
     return filtered_words
 
 def filter_words_by_correct_position(filtered_words, word, characters_in_correct_position):
-    for i in range(len(word)):
+    for i in range(0, len(word)):
         if characters_in_correct_position[i]:
             filtered_words = [w for w in filtered_words if w[i] == word[i]]
+        filtered_words = [w for w in filtered_words if not (w[i] == word[i] and not characters_in_correct_position[i])]
     return filtered_words
 
 def filter_words_first_round():
     word, characters_in_word, characters_in_correct_position, characters_not_in_word = grab_word_data()
 
-    filtered_words = filter_words_by_letter_containment([], characters_in_word, characters_not_in_word)
+    filtered_words = filter_words_by_letter_containment_first_round([], characters_in_word, characters_not_in_word)
     filtered_words = filter_words_by_correct_position(filtered_words, word, characters_in_correct_position)
     global narrowed_down_words
     narrowed_down_words = filtered_words
@@ -47,7 +60,7 @@ def filter_words():
     global narrowed_down_words
     word, characters_in_word, characters_in_correct_position, characters_not_in_word = grab_word_data()
 
-    filtered_words = filter_words_by_letter_containment(narrowed_down_words, characters_in_word, characters_not_in_word)
+    filtered_words = filter_words_by_letter_containment_second_round(narrowed_down_words, characters_in_word, characters_not_in_word)
     filtered_words = filter_words_by_correct_position(filtered_words, word, characters_in_correct_position)
     narrowed_down_words = filtered_words
     return filtered_words
