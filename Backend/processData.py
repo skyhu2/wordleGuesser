@@ -6,6 +6,8 @@ narrowed_down_words = []
 def grab_word_data():
     word = get_word_input()
     characters_in_word = get_characters_in_word()
+    if characters_in_word == "":
+        characters_in_word = []
     characters_in_correct_position = get_characters_in_correct_position()
     characters_not_in_word = get_characters_not_in_word(word, characters_in_word)
     return word, characters_in_word, characters_in_correct_position, characters_not_in_word
@@ -23,9 +25,11 @@ def filter_words_by_letter_containment_first_round(filtered_words, characters_in
     print(f"Characters not in word: {characters_not_in_word}")
     all_words = get_all_words()
     for alphabet_letter in all_words:
+        if characters_in_word == []:
+            filtered_words = list(set(filtered_words + all_words[alphabet_letter]))
         if alphabet_letter in characters_in_word:
             filtered_words = list(set(filtered_words + all_words[alphabet_letter]))
-
+    
     filtered_words = [w for w in filtered_words if not any(char in w for char in characters_not_in_word)]
 
     return filtered_words
